@@ -1,0 +1,170 @@
+{
+    "trading_mode": "futures",
+    "margin_mode": "isolated",
+    "max_open_trades": 6,
+    "stake_currency": "USDT",
+    "stake_amount": "unlimited",
+    "tradable_balance_ratio": 0.95,
+    "fiat_display_currency": "USD",
+    "dry_run": true,
+    "dry_run_wallet": 1000,
+    "cancel_open_orders_on_exit": true,
+    "use_exit_signal": true,
+    "exit_profit_only": false,
+    "ignore_roi_if_entry_signal": false,
+    
+    "unfilledtimeout": {
+        "entry": 5,
+        "exit": 5,
+        "exit_timeout_count": 0,
+        "unit": "minutes"
+    },
+    
+    "timeframe": "5m",
+    "exchange": {
+        "name": "binance",
+        "key": "",
+        "secret": "",
+        "ccxt_config": {
+            "options": {
+                "defaultType": "swap"
+            },
+            "enableRateLimit": true,
+            "proxies": {
+                "http": "http://127.0.0.1:7890",
+                "https": "http://127.0.0.1:7890"
+            },
+            "aiohttp_proxy": "http://127.0.0.1:7890"
+        },
+        "ccxt_async_config": {
+            "options": {
+                "defaultType": "swap"
+            },
+            "enableRateLimit": true,
+            "rateLimit": 200,
+            "aiohttp_proxy": "http://127.0.0.1:7890"
+        },
+        "pair_whitelist": [
+            "BTC/USDT:USDT"
+        ],
+        "pair_blacklist": []
+    },
+    
+    "entry_pricing": {
+        "price_side": "same",
+        "use_order_book": true,
+        "order_book_top": 1,
+        "price_last_balance": 0.0,
+        "check_depth_of_market": {
+            "enabled": false,
+            "bids_to_ask_delta": 1
+        }
+    },
+    "exit_pricing": {
+        "price_side": "same",
+        "use_order_book": true,
+        "order_book_top": 1
+    },
+    
+    "fee": 0.0005,
+
+    "pairlists": [
+        {"method": "StaticPairList"}
+    ],
+    
+    "telegram": {
+        "enabled": false,
+        "token": "",
+        "chat_id": ""
+    },
+    
+    "freqai": {
+        "enabled": true,
+        "purge_old_models": 2,
+        "train_period_days": 20,
+        "backtest_period_days": 5,
+        "live_retrain_hours": 6,
+        "identifier": "multiscale-v2-full",
+        "fit_live_predictions_candles": 50,
+        "conv_width": 64,
+        
+        "feature_parameters": {
+            "include_timeframes": ["5m", "15m"],
+            "include_corr_pairlist": ["BTC/USDT:USDT"],
+            "label_period_candles": 12,
+            "include_shifted_candles": 0,
+            "DI_threshold": 0.9,
+            "weight_factor": 0.9,
+            "principal_component_analysis": false,
+            "use_SVM_to_remove_outliers": false,
+            "indicator_periods_candles": [7, 14, 21],
+            "plot_feature_importances": 0,
+            "noise_standard_deviation": 0.02
+        },
+        
+        "data_split_parameters": {
+            "test_size": 0.2,
+            "random_state": 42,
+            "shuffle": false
+        },
+        
+        "model_training_parameters": {
+            "learning_rate": 5e-5,
+            "trainer_kwargs": {
+                "n_epochs": 200,
+                "batch_size": 128,
+                "gradient_accumulation_steps": 2,
+                "use_ema": true,
+                "ema_decay": 0.995,
+                "warmup_epochs": 10,
+                "lr_schedule_type": "cosine_warmup",
+                "min_lr_ratio": 0.01,
+                "use_amp": true,
+                "grad_clip": 0.5,
+                "use_tensorboard": true,
+                "log_dir": "user_data/models/multiscale-v2-full",
+                
+                "_comment": "智能动态停止模块配置（极限: test_loss~0.026, train_loss_step~0.004）",
+                "use_smart_stop": true,
+                "early_stop_patience": 15,
+                "early_stop_min_delta": 1e-5,
+                "early_stop_smoothing": 5,
+                "overfit_patience": 5,
+                "max_train_test_gap": 5.0,
+                "convergence_window": 10,
+                "convergence_threshold": 1e-4,
+                "plateau_window": 15,
+                "plateau_threshold": 0.02,
+                "min_loss_target": 0.026
+            },
+            "model_kwargs": {
+                "d_model": 96,
+                "use_revin": true,
+                "subtract_last": true,
+                "use_variable_selection": true,
+                "tcn_kernel_sizes": [3, 5, 7],
+                "tcn_max_dilation": 16,
+                "downsample_factor": 4,
+                "long_nhead": 4,
+                "long_layers": 2,
+                "use_fft": true,
+                "num_freq_components": 32,
+                "use_basis": true,
+                "num_basis": 16,
+                "dropout": 0.2,
+                "estimate_uncertainty": false,
+                "use_lite_model": false
+            }
+        }
+    },
+    
+    "bot_name": "MultiScaleV2_HFT",
+    "initial_state": "running",
+    "force_entry_enable": true,
+    
+    "internals": {
+        "process_only_new_candles": true
+    },
+    
+    "strategy": "MultiScaleStrategyV2HFT"
+}
